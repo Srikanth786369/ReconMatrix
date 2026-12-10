@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReconMatrix Recon - {{ target }}</title>
+<style>{{ inline_css|safe }}</style>
+</head>
+<body>
+<div id="rf-app" class="rf-app">
+  <aside id="rf-sidebar" class="rf-sidebar">
+    <div class="rf-brand">
+      <div class="rf-brand-mark">RF</div>
+      <div class="rf-brand-text">
+        <div class="rf-brand-title">ReconMatrix</div>
+        <div class="rf-brand-sub">Recon Dashboard</div>
+      </div>
+    </div>
+    <div class="rf-nav-filter">
+      <input id="rf-nav-search" type="search" placeholder="Filter sections…" autocomplete="off" aria-label="Filter navigation">
+    </div>
+    <nav id="rf-nav" class="rf-nav" aria-label="Report sections"></nav>
+    <footer class="rf-sidebar-footer">
+      <span class="rf-credit-label">Built by</span>
+      <a class="rf-credit" href="https://www.linkedin.com/in/srikanth786369/" target="_blank" rel="noopener noreferrer">Srikanth&nbsp;T</a>
+    </footer>
+  </aside>
+
+  <div class="rf-main">
+    <header class="rf-topbar">
+      <button id="rf-sidebar-toggle" class="rf-icon-btn" type="button" aria-label="Toggle navigation">≡</button>
+      <div class="rf-topbar-title">
+        <span id="rf-target-pill" class="rf-target-pill"></span>
+        <span id="rf-status-badge" class="rf-status-badge"></span>
+      </div>
+      <div class="rf-spacer"></div>
+      <div id="rf-topbar-meta" class="rf-topbar-meta"></div>
+      <button id="rf-theme-toggle" class="rf-icon-btn" type="button" aria-label="Toggle color theme">◐</button>
+    </header>
+
+    <main id="rf-content" class="rf-content" tabindex="-1">
+      <div class="rf-loading">Loading…</div>
+    </main>
+  </div>
+</div>
+
+<div id="rf-lightbox" class="rf-lightbox" hidden>
+  <button class="rf-lightbox-close" type="button" aria-label="Close">✕</button>
+  <figure class="rf-lightbox-figure">
+    <img id="rf-lightbox-img" alt="">
+    <figcaption id="rf-lightbox-cap"></figcaption>
+  </figure>
+</div>
+
+<div id="rf-tooltip" class="rf-tooltip" hidden></div>
+
+<script>window.__RF_BOOT = {{ boot_json|safe }};</script>
+<script>{{ inline_js|safe }}</script>
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReconMatrix 02 — {{ target }}</title>
+<style>
+/* ---- Theme tokens ------------------------------------------------------- */
+/* Dark is the default. The theme switcher sets data-theme="light" or "dark"
+   on <html>; if no attribute is set, prefers-color-scheme decides. */
+:root {
+  --bg: #0b0d12; --surface-1: #11141b; --surface-2: #171b24; --surface-3: #1f2430;
+  --border: #242a35; --border-strong: #2f374a;
+  --text-primary: #f1f5f9; --text-secondary: #c7cedb; --text-muted: #94a3b8;
+  --accent: #6366f1;
+  --ok: #30a46c; --warn: #f5a524;
+  --sev-critical: #9b1c1c; --sev-high: #e5484d; --sev-medium: #f5a524;
+  --sev-low: #30a46c; --sev-info: #64748b;
+}
+:root[data-theme="light"] {
+  --bg: #f7f8fb; --surface-1: #ffffff; --surface-2: #f3f4f6; --surface-3: #e5e7eb;
+  --border: #d4d8e0; --border-strong: #b7bdca;
+  --text-primary: #0f172a; --text-secondary: #1f2937; --text-muted: #64748b;
+  --accent: #4f46e5; --ok: #2b8b56; --warn: #d8891a;
+  --sev-critical: #7f1d1d; --sev-high: #dc2626; --sev-medium: #d97706;
+  --sev-low: #16a34a; --sev-info: #475569;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f7f8fb; --surface-1: #ffffff; --surface-2: #f3f4f6; --surface-3: #e5e7eb;
+    --border: #d4d8e0; --border-strong: #b7bdca;
+    --text-primary: #0f172a; --text-secondary: #1f2937; --text-muted: #64748b;
+    --accent: #4f46e5; --ok: #2b8b56; --warn: #d8891a;
+    --sev-critical: #7f1d1d; --sev-high: #dc2626; --sev-medium: #d97706;
+    --sev-low: #16a34a; --sev-info: #475569;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0d12; --surface-1: #11141b; --surface-2: #171b24; --surface-3: #1f2430;
+    --border: #242a35; --border-strong: #2f374a;
+    --text-primary: #f1f5f9; --text-secondary: #c7cedb; --text-muted: #94a3b8;
+    --accent: #6366f1;
+    --ok: #30a46c; --warn: #f5a524;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text-primary);
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+.wrap { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+aside { background: var(--surface-1); border-right: 1px solid var(--border); padding: 18px 12px; position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+.brand-mark { background: var(--sev-critical); color: #fff; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+.brand-title { font-weight: 700; font-size: 14px; }
+.brand-sub { font-size: 11px; color: var(--text-muted); }
+.filter { width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-primary); font-size: 12.5px; margin-bottom: 10px; }
+nav button { width: 100%; text-align: left; background: transparent; color: var(--text-secondary); border: none; padding: 8px 10px; border-radius: 6px; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+nav button:hover { background: var(--surface-2); color: var(--text-primary); }
+nav button.active { background: var(--surface-3); color: var(--text-primary); font-weight: 600; }
+nav .count { font-size: 11px; color: var(--text-muted); background: var(--surface-3); padding: 1px 6px; border-radius: 999px; }
+nav button.active .count { background: var(--accent); color: #fff; }
+.section-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); padding: 10px 10px 4px; }
+main { padding: 24px 28px; max-width: 1200px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 20px 0 8px; }
+.sub { color: var(--text-muted); font-size: 13px; margin-bottom: 18px; }
+.sev-strip { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+.sev-tile { flex: 1; min-width: 110px; padding: 14px; border-radius: 10px; background: var(--surface-1); border: 1px solid var(--border); border-top: 3px solid var(--sev-info); }
+.sev-tile.critical { border-top-color: var(--sev-critical); }
+.sev-tile.high { border-top-color: var(--sev-high); }
+.sev-tile.medium { border-top-color: var(--sev-medium); }
+.sev-tile.low { border-top-color: var(--sev-low); }
+.sev-tile .count-num { font-size: 26px; font-weight: 800; }
+.sev-tile .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); }
+.toolbar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.btn { background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; font-size: 12.5px; cursor: pointer; font-family: inherit; }
+.btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.btn.on { background: var(--accent); color: #fff; border-color: transparent; }
+.search { flex: 1; min-width: 200px; max-width: 420px; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); font-size: 13px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-left: 4px solid var(--border-strong); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
+.card.critical { border-left-color: var(--sev-critical); }
+.card.high { border-left-color: var(--sev-high); }
+.card.medium { border-left-color: var(--sev-medium); }
+.card.low { border-left-color: var(--sev-low); }
+.card.info { border-left-color: var(--sev-info); }
+.card-hd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sev-chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #fff; background: var(--sev-info); }
+.sev-chip.critical { background: var(--sev-critical); }
+.sev-chip.high { background: var(--sev-high); }
+.sev-chip.medium { background: var(--sev-medium); color: #000; }
+.sev-chip.low { background: var(--sev-low); }
+.card-title { font-weight: 700; font-size: 14px; flex: 1; }
+.card-url { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; color: var(--text-muted); word-break: break-all; margin-top: 4px; }
+.card-meta { display: flex; gap: 12px; font-size: 11.5px; color: var(--text-muted); margin-top: 6px; flex-wrap: wrap; }
+.card-ev { margin-top: 10px; padding: 10px 12px; background: var(--surface-2); border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow: auto; }
+.card-desc { margin-top: 6px; font-size: 13px; color: var(--text-secondary); }
+.empty { text-align: center; color: var(--text-muted); padding: 40px; border: 1px dashed var(--border); border-radius: 12px; }
+table.runs { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.runs th, table.runs td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+table.runs th { color: var(--text-muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.4px; }
+.status-ok { color: var(--ok); } .status-failed { color: var(--sev-high); } .status-skipped { color: var(--warn); } .status-success { color: var(--ok); }
+@media (max-width: 760px) {
+  .wrap { grid-template-columns: 1fr; }
+  aside { position: static; height: auto; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside>
+    <div class="brand">
+      <div class="brand-mark">NS</div>
+      <div><div class="brand-title">ReconMatrix</div><div class="brand-sub">Next-Stage</div></div>
+    </div>
+    <input id="nav-filter" class="filter" type="search" placeholder="Filter sections…">
+    <nav id="nav"></nav>
+    <button id="theme-toggle" class="btn" style="margin-top:16px; width:100%;" type="button" aria-label="Toggle colour theme">◐ Toggle theme</button>
+  </aside>
+  <main id="main"><div class="empty">Loading…</div></main>
+</div>
+
+<script>window.__NS = {{ boot_json|safe }};</script>
+<script>window.__NS_FINDINGS = {{ findings_json|safe }};</script>
+<script>window.__NS_RUNS = {{ runs_json|safe }};</script>
+<script>
+(function () {
+  "use strict";
+  var BOOT = window.__NS || {};
+  var FINDINGS = window.__NS_FINDINGS || [];
+  var RUNS = window.__NS_RUNS || [];
+
+  var SEVERITIES = ["critical", "high", "medium", "low", "info"];
+  var state = { section: "overview", sevFilter: "all", scannerFilter: "all", q: "" };
+
+  var main = document.getElementById("main");
+  var nav = document.getElementById("nav");
+  var filter = document.getElementById("nav-filter");
+
+  function h(tag, attrs) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else if (k === "html") n.innerHTML = attrs[k];
+      else if (k.indexOf("on") === 0 && typeof attrs[k] === "function") n.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] != null) n.setAttribute(k, attrs[k]);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c == null || c === false) continue;
+      n.appendChild(typeof c === "object" ? c : document.createTextNode(String(c)));
+    }
+    return n;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function fmtNum(n) { return (n == null ? 0 : n).toLocaleString(); }
+  function fmtDur(s) { if (s == null) return "—"; s = Math.round(s); return s < 60 ? s + "s" : Math.floor(s/60) + "m " + (s%60) + "s"; }
+
+  function severityCounts() {
+    var c = { critical: 0, high: 0, medium: 0, low: 0, info: 0, total: FINDINGS.length };
+    FINDINGS.forEach(function (f) { c[f.severity] = (c[f.severity] || 0) + 1; });
+    return c;
+  }
+  function scannerNames() {
+    var s = {};
+    FINDINGS.forEach(function (f) { s[f.scanner] = (s[f.scanner] || 0) + 1; });
+    return s;
+  }
+
+  var SECTIONS = [
+    { id: "overview", label: "Overview", render: renderOverview },
+    { id: "findings", label: "All Findings", countFn: function () { return FINDINGS.length; }, render: renderFindings },
+    { id: "critical", label: "Critical", countFn: function () { return severityCounts().critical; }, render: function () { state.sevFilter = "critical"; renderFindings(); } },
+    { id: "high", label: "High", countFn: function () { return severityCounts().high; }, render: function () { state.sevFilter = "high"; renderFindings(); } },
+    { id: "medium", label: "Medium", countFn: function () { return severityCounts().medium; }, render: function () { state.sevFilter = "medium"; renderFindings(); } },
+    { id: "runs", label: "Scanner Runs", countFn: function () { return RUNS.length; }, render: renderRuns }
+  ];
+
+  function buildNav() {
+    clear(nav);
+    nav.appendChild(h("div", { class: "section-label" }, "Report"));
+    SECTIONS.forEach(function (s) {
+      var count = s.countFn ? s.countFn() : null;
+      var btn = h("button", {
+        class: state.section === s.id ? "active" : "",
+        "data-id": s.id,
+        onclick: function () { state.section = s.id; if (s.id !== "critical" && s.id !== "high" && s.id !== "medium") state.sevFilter = "all"; render(); }
+      }, h("span", {}, s.label), count != null ? h("span", { class: "count" }, fmtNum(count)) : null);
+      s._el = btn;
+      nav.appendChild(btn);
+    });
+  }
+
+  function filterFindings() {
+    return FINDINGS.filter(function (f) {
+      if (state.sevFilter !== "all" && f.severity !== state.sevFilter) return false;
+      if (state.scannerFilter !== "all" && f.scanner !== state.scannerFilter) return false;
+      if (state.q) {
+        var needle = state.q.toLowerCase();
+        var hay = (f.title + " " + f.url + " " + f.description + " " + (f.parameter || "") + " " + (f.cve || "")).toLowerCase();
+        if (hay.indexOf(needle) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderOverview() {
+    var c = severityCounts();
+    var scanners = scannerNames();
+    main.appendChild(h("h1", {}, "Next-Stage Vulnerability Report"));
+    main.appendChild(h("div", { class: "sub" }, (BOOT.target || "target") + " — " + (c.total) + " findings across " + Object.keys(scanners).length + " scanner(s)"));
+
+    var strip = h("div", { class: "sev-strip" });
+    SEVERITIES.forEach(function (sev) {
+      strip.appendChild(h("div", { class: "sev-tile " + sev },
+        h("div", { class: "count-num" }, fmtNum(c[sev] || 0)),
+        h("div", { class: "label" }, sev)));
+    });
+    main.appendChild(strip);
+
+    if (!FINDINGS.length) {
+      main.appendChild(h("div", { class: "empty" },
+        "No findings yet. Scanners either reported clean or skipped (see Scanner Runs for why)."));
+    } else {
+      main.appendChild(h("h2", {}, "Top findings"));
+      var top = FINDINGS.slice(0, 15);
+      top.forEach(function (f) { main.appendChild(findingCard(f)); });
+      if (FINDINGS.length > 15) {
+        main.appendChild(h("button", {
+          class: "btn",
+          onclick: function () { state.section = "findings"; render(); }
+        }, "See all " + FINDINGS.length + " findings →"));
+      }
+    }
+
+    main.appendChild(h("h2", {}, "Scanner summary"));
+    var runsTable = h("table", { class: "runs" }, h("thead", {}, h("tr", {},
+      h("th", {}, "Scanner"), h("th", {}, "Status"), h("th", {}, "Findings"),
+      h("th", {}, "Duration"), h("th", {}, "Targets"), h("th", {}, "Note"))));
+    var tbody = h("tbody", {});
+    RUNS.forEach(function (r) {
+      var statusCls = r.status === "success" || r.status === "ok" ? "status-ok"
+        : r.status === "failed" ? "status-failed"
+        : r.status === "skipped" ? "status-skipped" : "";
+      tbody.appendChild(h("tr", {},
+        h("td", {}, r.scanner),
+        h("td", { class: statusCls }, r.status),
+        h("td", {}, fmtNum(r.findings || 0)),
+        h("td", {}, fmtDur(r.duration_sec)),
+        h("td", {}, fmtNum(r.target_count || 0)),
+        h("td", {}, r.note || r.error_message || "")));
+    });
+    runsTable.appendChild(tbody);
+    main.appendChild(runsTable);
+  }
+
+  function findingCard(f) {
+    var sevCls = (f.severity || "info").toLowerCase();
+    var hd = h("div", { class: "card-hd" },
+      h("span", { class: "sev-chip " + sevCls }, f.severity || "info"),
+      h("div", { class: "card-title" }, f.title || f.finding_type),
+      f.cve ? h("span", { class: "card-meta" }, f.cve) : null);
+    var card = h("div", { class: "card " + sevCls }, hd);
+    if (f.url) card.appendChild(h("div", { class: "card-url" }, f.url));
+    if (f.description) card.appendChild(h("div", { class: "card-desc" }, f.description));
+    var meta = h("div", { class: "card-meta" },
+      h("span", {}, "scanner: " + f.scanner),
+      f.parameter ? h("span", {}, "param: " + f.parameter) : null,
+      f.cwe ? h("span", {}, f.cwe) : null,
+      f.cvss ? h("span", {}, "CVSS " + f.cvss) : null,
+      h("span", {}, f.validation || "candidate"),
+      h("span", {}, f.discovered_at || ""));
+    card.appendChild(meta);
+    if (f.evidence) card.appendChild(h("div", { class: "card-ev" }, f.evidence));
+    return card;
+  }
+
+  function renderFindings() {
+    var c = severityCounts();
+    main.appendChild(h("h1", {}, "Findings"));
+    main.appendChild(h("div", { class: "sub" }, c.total + " total · filter below"));
+    var toolbar = h("div", { class: "toolbar" });
+    var search = h("input", { class: "search", type: "search", placeholder: "Search findings…", value: state.q });
+    search.addEventListener("input", function () { state.q = this.value; redraw(); });
+    toolbar.appendChild(search);
+    ["all", "critical", "high", "medium", "low", "info"].forEach(function (s) {
+      var btn = h("button", { class: "btn" + (state.sevFilter === s ? " on" : "") }, s);
+      btn.addEventListener("click", function () { state.sevFilter = s; redraw(); });
+      toolbar.appendChild(btn);
+    });
+    var scanners = scannerNames();
+    var scanToolbar = h("div", { class: "toolbar" });
+    var allBtn = h("button", { class: "btn" + (state.scannerFilter === "all" ? " on" : "") }, "all scanners");
+    allBtn.addEventListener("click", function () { state.scannerFilter = "all"; redraw(); });
+    scanToolbar.appendChild(allBtn);
+    Object.keys(scanners).forEach(function (name) {
+      var btn = h("button", { class: "btn" + (state.scannerFilter === name ? " on" : "") },
+        name + " (" + scanners[name] + ")");
+      btn.addEventListener("click", function () { state.scannerFilter = name; redraw(); });
+      scanToolbar.appendChild(btn);
+    });
+    main.appendChild(toolbar);
+    main.appendChild(scanToolbar);
+    var list = h("div", {});
+    main.appendChild(list);
+
+    function redraw() {
+      clear(list);
+      var rows = filterFindings();
+      if (!rows.length) { list.appendChild(h("div", { class: "empty" }, "No findings match the current filter.")); return; }
+      list.appendChild(h("div", { class: "sub" }, "Showing " + rows.length + " of " + FINDINGS.length));
+      rows.forEach(function (f) { list.appendChild(findingCard(f)); });
+      // refresh toolbar highlight
+      Array.prototype.forEach.call(toolbar.querySelectorAll("button"), function (b) {
+        var label = b.textContent;
+        b.classList.toggle("on", state.sevFilter === label);
+      });
+      Array.prototype.forEach.call(scanToolbar.querySelectorAll("button"), function (b) {
+        var txt = b.textContent;
+        b.classList.toggle("on",
+          (state.scannerFilter === "all" && txt === "all scanners") ||
+          txt.indexOf(state.scannerFilter + " (") === 0);
+      });
+    }
+    redraw();
+  }
+
+  function renderRuns() {
+    main.appendChild(h("h1", {}, "Scanner Runs"));
+    main.appendChild(h("div", { class: "sub" }, RUNS.length + " scanner invocation(s) recorded"));
+    var tbl = h("table", { class: "runs" }, h("thead", {}, h("tr", {},
+      h("th", {}, "Scanner"), h("th", {}, "Status"), h("th", {}, "Started"),
+      h("th", {}, "Duration"), h("th", {}, "Findings"), h("th", {}, "Targets"),
+      h("th", {}, "Error / Note"))));
+    var tbody = h("tbody", {});
+    RUNS.forEach(function (r) {
+      var statusCls = "status-" + (r.status || "");
+      tbody.appendChild(h("tr", {},
+        h("td", {}, r.scanner),
+        h("td", { class: statusCls }, r.status),
+        h("td", {}, r.started_at || ""),
+        h("td", {}, fmtDur(r.duration_sec)),
+        h("td", {}, fmtNum(r.findings || 0)),
+        h("td", {}, fmtNum(r.target_count || 0)),
+        h("td", {}, r.error_message || r.note || "")));
+    });
+    tbl.appendChild(tbody);
+    main.appendChild(tbl);
+  }
+
+  function render() {
+    clear(main);
+    SECTIONS.forEach(function (s) {
+      if (s._el) s._el.classList.toggle("active",
+        state.section === s.id ||
+        (state.section === "findings" && (s.id === "critical" || s.id === "high" || s.id === "medium") && state.sevFilter === s.id));
+    });
+    var section = SECTIONS.find(function (s) { return s.id === state.section; }) || SECTIONS[0];
+    try { section.render(); }
+    catch (err) { main.appendChild(h("div", { class: "empty" }, "Render error: " + err.message)); }
+  }
+
+  filter.addEventListener("input", function () {
+    var q = this.value.toLowerCase();
+    Array.prototype.forEach.call(nav.querySelectorAll("button"), function (b) {
+      b.style.display = (!q || b.textContent.toLowerCase().indexOf(q) !== -1) ? "" : "none";
+    });
+  });
+
+  // Theme toggle — three-state cycle: auto → light → dark → auto. Persisted per-browser
+  // in localStorage so flipping the theme sticks across report openings.
+  var themeBtn = document.getElementById("theme-toggle");
+  function readStoredTheme() {
+    try { return localStorage.getItem("reconmatrix.theme") || "auto"; }
+    catch (e) { return "auto"; }
+  }
+  function writeStoredTheme(v) {
+    try { localStorage.setItem("reconmatrix.theme", v); } catch (e) {}
+  }
+  function applyTheme(mode) {
+    var root = document.documentElement;
+    if (mode === "light" || mode === "dark") root.setAttribute("data-theme", mode);
+    else root.removeAttribute("data-theme");
+    if (themeBtn) themeBtn.textContent = "◐ Theme: " + mode;
+  }
+  // Boot: use stored preference, else honour the "theme" attribute the Python writer
+  // baked in (if any), else let prefers-color-scheme take over.
+  var initial = readStoredTheme();
+  if (initial === "auto" && (BOOT.theme === "light" || BOOT.theme === "dark")) {
+    initial = BOOT.theme;
+  }
+  applyTheme(initial);
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var current = readStoredTheme();
+      var next = current === "auto" ? "light" : current === "light" ? "dark" : "auto";
+      writeStoredTheme(next);
+      applyTheme(next);
+    });
+  }
+
+  buildNav();
+  render();
+})();
+</script>
+</body>
+</html>

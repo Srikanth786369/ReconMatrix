@@ -1,0 +1,5 @@
+example.com
+www.example.com
+subjectname@example.com
+m.testexample.com
+support.example.com

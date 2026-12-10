@@ -1,0 +1,55 @@
+workspace_base_dir = "./reconmatrix-output"
+scan_mode = "normal"
+default_plugin_timeout_seconds = 120
+default_plugin_retries = 1
+
+[concurrency]
+max_concurrent_processes = 10
+max_ram_mb = 2048
+feroxbuster_concurrency = 2
+katana_concurrency = 3
+fanout_budget_seconds = 900
+
+[feroxbuster]
+threads = 20
+max_hosts = 25
+auto_tune = true
+
+[url_probe]
+max_urls = 5000
+favicon = true
+hash_body = true
+
+[cms]
+max_hosts = 40
+wpscan_enum = false
+
+[cloud]
+enabled = true
+max_candidates = 60
+providers = ["aws", "gcp", "azure", "digitalocean"]
+spaces_regions = ["nyc3", "ams3"]
+probe_timeout_seconds = 6.0
+deadline_seconds = 150
+max_concurrent_probes = 16
+
+[exposure]
+enabled = true
+max_hosts = 15
+
+[adaptive_directories]
+enabled = true
+max_hosts = 15
+max_probes = 800
+recursion_depth = 2
+
+[osint]
+enabled = true
+max_hosts = 10
+
+[secrets]
+enabled = true
+max_js_files = 80
+scan_headers = true
+
+[api_keys]

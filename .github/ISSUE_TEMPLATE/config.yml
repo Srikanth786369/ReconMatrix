@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security issue (report privately)
+    url: https://www.linkedin.com/in/srikanth786369/
+    about: Please report security vulnerabilities in ReconMatrix privately, not as a public issue.
+  - name: Question / discussion
+    url: https://github.com/Srikanth786369/ReconMatrix/discussions
+    about: For usage questions and general discussion.
